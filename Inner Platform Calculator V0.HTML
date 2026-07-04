@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Size of Channel Required Calculator</title>
+    <style>
+        :root {
+            --primary-color: #2b4c7e;
+            --secondary-color: #e3f2fd;
+            --highlight-bg: #fff176;
+            --highlight-cross: #ffb300;
+            --border-color: #bdc3c7;
+            --text-dark: #2c3e50;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: #f8f9fa;
+            color: var(--text-dark);
+        }
+
+        /* Left Side Panel */
+        .sidebar {
+            width: 360px;
+            min-width: 360px;
+            background-color: white;
+            padding: 25px 20px 15px 20px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            z-index: 10;
+            overflow-y: auto;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+        }
+
+        .sidebar h2 {
+            font-size: 1.3rem;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 8px;
+        }
+
+        /* Cross section image container */
+        .cross-section-box {
+            width: 100%;
+            text-align: center;
+            background: #fff;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+        }
+
+        .cross-section-box img {
+            max-width: 100%;
+            height: auto;
+            max-height: 180px;
+            object-fit: contain;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        .input-group select {
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background-color: #fafafa;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .input-group select:focus {
+            border-color: var(--primary-color);
+        }
+
+        .result-panel {
+            padding: 12px;
+            background-color: var(--secondary-color);
+            border-radius: 8px;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .result-panel h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: #1a365d;
+            margin-bottom: 3px;
+        }
+
+        .result-value {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        /* Design Loads Info Area */
+        .design-loads {
+            background-color: #f8f9fa;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 0.85rem;
+        }
+
+        .design-loads h3 {
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 4px;
+        }
+
+        .design-loads ul {
+            list-style: none;
+        }
+
+        .design-loads li {
+            margin-bottom: 6px;
+            line-height: 1.35;
+        }
+
+        .design-loads li strong {
+            color: #334155;
+        }
+
+        /* Small Developer Footer Accent */
+        .developer-footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        /* Right Side Content */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-x: auto;
+        }
+
+        .main-content h1 {
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            color: var(--text-dark);
+        }
+
+        /* Table Design */
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 800px;
+            background-color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 9px 11px;
+            text-align: center;
+            font-size: 0.92rem;
+        }
+
+        th {
+            background-color: #f1f2f6;
+            font-weight: bold;
+            color: var(--text-dark);
+        }
+
+        .header-span {
+            background-color: #e2e8f0;
+        }
+
+        .col-grey {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        /* Interactive Highlighting Classes */
+        .row-highlight {
+            background-color: #fffde7 !important;
+        }
+
+        .col-highlight {
+            background-color: #fffde7 !important;
+        }
+
+        .intersection-highlight {
+            background-color: var(--highlight-cross) !important;
+            color: black !important;
+            font-weight: bold;
+            transform: scale(1.03);
+            box-shadow: 0 0 6px rgba(0,0,0,0.15);
+            transition: all 0.2s;
+        }
+
+        .empty-cell {
+            background-color: #fafafa;
+            color: #b2bec3;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Left Input & Info Sidebar -->
+    <div class="sidebar">
+        <h2>Selection Panel</h2>
+        
+        <!-- Small Cross Section Image -->
+        <div class="cross-section-box">
+            <img src="image_83bd43.png" alt="Formwork Cross Section Diagram">
+        </div>
+
+        <div class="input-group">
+            <label for="permWidth">Perm. loaded width [m]</label>
+            <select id="permWidth" onchange="updateSelection()">
+                <option value="1.00">1.00</option>
+                <option value="1.50">1.50</option>
+                <option value="2.00">2.00</option>
+                <option value="2.50">2.50</option>
+                <option value="3.00">3.00</option>
+                <option value="3.50">3.50</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="formHeight">Formwork height H<sub>s</sub> [m]</label>
+            <select id="formHeight" onchange="updateSelection()">
+                <option value="3.00">3.00</option>
+                <option value="4.00">4.00</option>
+                <option value="5.00">5.00</option>
+                <option value="6.00">6.00</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="spanLs">Span L<sub>s</sub> [m]</label>
+            <select id="spanLs" onchange="updateSelection()">
+                <option value="2.00">2.00</option>
+                <option value="2.50">2.50</option>
+                <option value="3.00">3.00</option>
+                <option value="3.50">3.50</option>
+                <option value="4.00" selected>4.00</option>
+                <option value="4.50">4.50</option>
+                <option value="5.00">5.00</option>
+                <option value="5.50">5.50</option>
+            </select>
+        </div>
+
+        <div class="result-panel">
+            <h3>Size Required</h3>
+            <div id="resultDisplay" class="result-value">120</div>
+        </div>
+
+        <!-- Design Loads Section from image_83ba21.png -->
+        <div class="design-loads">
+            <h3>Design Loads</h3>
+            <ul>
+                <li><strong>Dead load of platform:</strong> 0.65 kN/m²<br><span style="color:#64748b; font-size:0.8rem;">(boarding, timbers, platform beam)</span></li>
+                <li><strong>Formwork:</strong> 0.60 kN/m²</li>
+                <li><strong>Live load:</strong> 1.00 kN/m²</li>
+                <li style="margin-top: 10px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
+                    <strong>Actual support load ≤ 25 kN:</strong> Use folding bearing bracket 25 or gravity pivot plate.
+                </li>
+                <li>
+                    <strong>Actual support load ≥ 25 kN:</strong> Use of the PERI gravity pivot plate only. Required concrete strength verification applies.
+                </li>
+            </ul>
+        </div>
+
+        <!-- Request: Developed by Mohamed El-Bana -->
+        <div class="developer-footer">
+            developed by Mohamed El-Bana
+        </div>
+    </div>
+
+    <!-- Right Content / Table -->
+    <div class="main-content">
+        <h1>Size of channel required (calculations based on platform edge beam)</h1>
+        
+        <table id="dataTable">
+            <thead>
+                <tr>
+                    <th rowspan="2" style="width: 120px;">Perm. loaded width [m]</th>
+                    <th rowspan="2" style="width: 120px;">Formwork height H<sub>s</sub> [m]</th>
+                    <th colspan="8" class="header-span">Span L<sub>s</sub> [m]</th>
+                </tr>
+                <tr>
+                    <th class="span-col" data-span="2.00">2.00</th>
+                    <th class="span-col" data-span="2.50">2.50</th>
+                    <th class="span-col" data-span="3.00">3.00</th>
+                    <th class="span-col" data-span="3.50">3.50</th>
+                    <th class="span-col" data-span="4.00">4.00</th>
+                    <th class="span-col" data-span="4.50">4.50</th>
+                    <th class="span-col" data-span="5.00">5.00</th>
+                    <th class="span-col" data-span="5.50">5.50</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- Populated via JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const tableData = [
+            { width: "1.00", height: "3.00", values: [100, 100, 100, 100, 120, 120, 140, 140] },
+            { width: "1.00", height: "4.00", values: [100, 100, 100, 100, 120, 140, 140, 160] },
+            { width: "1.00", height: "5.00", values: [100, 100, 100, 120, 120, 140, 140, 160] },
+            { width: "1.00", height: "6.00", values: [100, 100, 100, 120, 120, 140, 160, 160] },
+            
+            { width: "1.50", height: "3.00", values: [100, 100, 100, 100, 120, 140, 140, 160] },
+            { width: "1.50", height: "4.00", values: [100, 100, 100, 120, 120, 140, 160, 160] },
+            { width: "1.50", height: "5.00", values: [100, 100, 100, 120, 140, 140, 160, 160] },
+            { width: "1.50", height: "6.00", values: [100, 100, 100, 120, 140, 140, 160, 180] },
+            
+            { width: "2.00", height: "3.00", values: [100, 100, 100, 120, 120, 140, 160, 160] },
+            { width: "2.00", height: "4.00", values: [100, 100, 100, 120, 140, 140, 160, 180] },
+            { width: "2.00", height: "5.00", values: [100, 100, 100, 120, 140, 140, 160, 180] },
+            { width: "2.00", height: "6.00", values: [100, 100, 120, 120, 140, 160, 160, 180] },
+            
+            { width: "2.50", height: "3.00", values: [100, 100, 100, 120, 140, 140, 160, 180] },
+            { width: "2.50", height: "4.00", values: [100, 100, 120, 120, 140, 160, 160, 180] },
+            { width: "2.50", height: "5.00", values: [100, 100, 120, 120, 140, 160, 160, 180] },
+            { width: "2.50", height: "6.00", values: [100, 100, 120, 140, 140, 160, 180, 180] },
+            
+            { width: "3.00", height: "3.00", values: [100, 100, 120, 120, 140, 160, 160, 180] },
+            { width: "3.00", height: "4.00", values: [100, 100, 120, 140, 140, 160, 160, 180] },
+            { width: "3.00", height: "5.00", values: [100, 100, 120, 140, 140, 160, 180, ""] },
+            { width: "3.00", height: "6.00", values: [100, 100, 120, 140, 160, 160, 180, ""] },
+            
+            { width: "3.50", height: "3.00", values: [100, 100, 120, 120, 140, 160, 160, 180] },
+            { width: "3.50", height: "4.00", values: [100, 100, 120, 140, 140, 160, 180, 180] },
+            { width: "3.50", height: "5.00", values: [100, 100, 120, 140, 160, 160, 180, ""] },
+            { width: "3.50", height: "6.00", values: [100, 120, 120, 140, 160, 160, 180, ""] }
+        ];
+
+        const spanIndices = {
+            "2.00": 0, "2.50": 1, "3.00": 2, "3.50": 3, 
+            "4.00": 4, "4.50": 5, "5.00": 6, "5.50": 7
+        };
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            let currentWidth = "";
+
+            tableData.forEach((row) => {
+                const tr = document.createElement('tr');
+                tr.setAttribute('data-width', row.width);
+                tr.setAttribute('data-height', row.height);
+
+                if (row.width !== currentWidth) {
+                    currentWidth = row.width;
+                    const tdWidth = document.createElement('td');
+                    tdWidth.rowSpan = 4;
+                    tdWidth.className = "col-grey";
+                    tdWidth.innerText = row.width;
+                    tr.appendChild(tdWidth);
+                }
+
+                const tdHeight = document.createElement('td');
+                tdHeight.className = "col-grey";
+                tdHeight.innerText = row.height;
+                tr.appendChild(tdHeight);
+
+                row.values.forEach((val, spanIdx) => {
+                    const tdVal = document.createElement('td');
+                    tdVal.className = `value-cell col-idx-${spanIdx}`;
+                    tdVal.innerText = val === "" ? "-" : val;
+                    if(val === "") tdVal.classList.add('empty-cell');
+                    tr.appendChild(tdVal);
+                });
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateSelection() {
+            const width = document.getElementById('permWidth').value;
+            const height = document.getElementById('formHeight').value;
+            const span = document.getElementById('spanLs').value;
+            const spanIdx = spanIndices[span];
+
+            document.querySelectorAll('tr').forEach(r => r.classList.remove('row-highlight'));
+            document.querySelectorAll('.value-cell').forEach(c => c.classList.remove('col-highlight', 'intersection-highlight'));
+
+            document.querySelectorAll('.span-col').forEach((col, idx) => {
+                col.style.backgroundColor = (idx === spanIdx) ? '#ffe082' : '';
+            });
+
+            const record = tableData.find(r => r.width === width && r.height === height);
+            let targetValue = "-";
+
+            if (record) {
+                targetValue = record.values[spanIdx];
+                const targetRow = document.querySelector(`tr[data-width="${width}"][data-height="${height}"]`);
+                if (targetRow) {
+                    targetRow.classList.add('row-highlight');
+                    const cells = targetRow.querySelectorAll('.value-cell');
+                    if (cells[spanIdx]) {
+                        cells[spanIdx].classList.add('intersection-highlight');
+                    }
+                }
+
+                document.querySelectorAll(`.col-idx-${spanIdx}`).forEach(cell => {
+                    if (!cell.classList.contains('intersection-highlight')) {
+                        cell.classList.add('col-highlight');
+                    }
+                });
+            }
+
+            document.getElementById('resultDisplay').innerText = targetValue !== "" ? targetValue : "N/A";
+        }
+
+        renderTable();
+        updateSelection();
+    </script>
+</body>
+</html>
